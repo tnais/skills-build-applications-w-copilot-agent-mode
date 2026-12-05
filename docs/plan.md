@@ -243,3 +243,131 @@ entità è stata implementata singolarmente.
   --prefix octofit-tracker/backend`.
 - MongoDB `mongo:6.0` resta attivo su `localhost:27017` nel container
   `octofit-mongodb`.
+
+## Piano Step 4: React presentation tier
+
+### Obiettivo e baseline
+
+Implementare e verificare la presentation tier React mantenendo il contratto
+protetto in `octofit-tracker/frontend/tests/app.contract.test.tsx`. La UI deve
+rendere visibili loading, empty, success ed error, usare sempre
+`src/api/client.ts` per le richieste e offrire route navigabili tramite React
+Router.
+
+La baseline è verde: `npm test --prefix octofit-tracker/frontend` passa con
+1 file e 15 test. Le view principali sono già API-backed; ogni prompt deve
+quindi correggere o completare una sola capability senza riscrivere componenti
+funzionanti né indebolire i test.
+
+### Invarianti
+
+- Non modificare `app.contract.test.tsx` o altri test maintainer-owned.
+- Non costruire URL API nei componenti: usare `src/api/client.ts`.
+- Conservare gli stati accessibili loading, empty, success ed error.
+- Mantenere React 19, Vite, React Router e Bootstrap.
+- Le suggestions devono chiamare `/api/workouts/suggestions/:userEmail`,
+  usando `mona@example.com` per la verifica.
+- Preservare le porte 27017, 8000 e 5173.
+- Non aggiungere autenticazione, né modificare backend, modelli o seed.
+- Non fare commit o push dall'agente.
+
+### Protocollo interattivo
+
+Eseguire un solo prompt bounded alla volta. Dopo ogni capability:
+
+1. modificare esclusivamente i file descritti;
+2. eseguire `npm test --prefix octofit-tracker/frontend`;
+3. controllare il diff e gli stati coperti;
+4. riportare risultato e prossimo comportamento;
+5. attendere conferma prima della capability successiva.
+
+### Step 0 — Baseline, client condiviso e router
+
+**Prompt Copilot**
+
+> Ispeziona `src/api/client.ts`, `src/App.tsx`, le quattro view, i test
+> frontend protetti e `vite.config.ts`. Non modificare test o backend. Esegui
+> `npm test --prefix octofit-tracker/frontend`; mappa ogni test a loading,
+> empty, success, error o URL delle suggestions e identifica il primo
+> comportamento eventualmente mancante. Non implementare più capability.
+
+**Uscita**: la baseline passa oppure ogni failure è attribuita a una
+capability; tutte le richieste usano il client condiviso e le quattro route
+sono raggiungibili.
+
+### Step 1 — Activities
+
+> Implementa o correggi solo la view Activities e il minimo supporto condiviso
+> necessario. Usa `src/api/client.ts` per `/api/activities`; mostra testo
+> accessibile distinto per loading, lista vuota, successo ed errore; nel
+> successo rendi leggibili type, minutes e points. Non modificare test,
+> backend, altre view o route. Esegui la suite frontend completa.
+
+Verificare loading durante una richiesta pendente, empty senza lista falsa,
+success con dati accessibili ed error con messaggio esplicito.
+
+### Step 2 — Teams
+
+> Implementa o correggi solo la view Teams. Usa il client condiviso per
+> `/api/teams`; conserva loading, empty, success ed error accessibili e mostra
+> nome, mascot e membri quando presenti. Non modificare test, backend, altre
+> view o router. Esegui la suite frontend completa.
+
+Verificare anche la risposta valida con membri vuoti.
+
+### Step 3 — Leaderboard
+
+> Implementa o correggi solo la view Leaderboard. Usa il client condiviso per
+> `/api/leaderboard`; mostra rank, teamName e totalPoints nell'ordine ricevuto,
+> con stati accessibili loading, empty, success ed error. Non modificare test,
+> backend o altre view. Esegui la suite frontend completa.
+
+Non ricalcolare o riordinare arbitrariamente i risultati nel componente.
+
+### Step 4 — Workout suggestions
+
+> Implementa o correggi solo la view Workouts. Usa il client condiviso e
+> richiedi suggestions per `mona@example.com` tramite
+> `/api/workouts/suggestions/:userEmail`; non costruire URL API duplicati.
+> Mostra loading, empty, success ed error accessibili e nel successo rendi
+> visibili title, focus, minutes, difficulty e reason. Non modificare test,
+> backend o altre view. Esegui la suite frontend completa e verifica anche
+> l'email nella URL.
+
+### Step 5 — Suite e build
+
+```bash
+npm test --prefix octofit-tracker/frontend
+npm run build --prefix octofit-tracker/frontend
+```
+
+Il passaggio è valido solo con test e build verdi. Controllare che il test
+protetto sia invariato, che il client condiviso resti l'unico punto di
+costruzione delle URL e che non siano comparsi cambiamenti backend o
+dipendenze ingiustificati.
+
+### Step 6 — Smoke test Vite
+
+```bash
+npm run dev --prefix octofit-tracker/frontend -- --host 0.0.0.0
+```
+
+Verificare su `http://localhost:5173` il router, Activities e Workouts contro
+il backend su `8000`. Lasciare attivi MongoDB e backend; fermare solo processi
+temporanei di validazione. Il learner esegue commit e push dopo la verifica.
+
+## Progress update: commenti TypeScript
+
+- Aggiunti commenti significativi ai sorgenti TypeScript e TSX del backend e
+  del frontend, spiegando confini tra route e servizi, validazione, seed
+  idempotente, riferimenti Mongoose, client API condiviso e gestione degli
+  effetti React.
+- Ogni commento aggiunto è preceduto da una riga vuota; anche i commenti
+  preesistenti nei file toccati sono stati adeguati a questa convenzione.
+- Non sono stati modificati i test protetti.
+- Verifiche completate:
+  - `npm test --prefix octofit-tracker/frontend`: 15/15.
+  - `npm run build --prefix octofit-tracker/frontend`: riuscito.
+  - `npm run test:data --prefix octofit-tracker/backend`: 5/5.
+  - `npm run test:api --prefix octofit-tracker/backend -- --hookTimeout 60000`:
+    4/4.

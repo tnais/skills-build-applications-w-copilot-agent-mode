@@ -16,6 +16,7 @@ export default function Workouts() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // Ignore late responses after unmount so navigation cannot update stale component state.
     let active = true;
     const userEmail = 'mona@example.com';
     getJson<WorkoutResponse>(`/api/workouts/suggestions/${encodeURIComponent(userEmail)}`)

@@ -1,5 +1,6 @@
 import { Schema, model } from 'mongoose';
 
+// Activities keep both references because leaderboard aggregation is team-based.
 const activitySchema = new Schema({
   user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   team: { type: Schema.Types.ObjectId, ref: 'Team', required: true },

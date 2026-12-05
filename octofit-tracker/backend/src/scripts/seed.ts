@@ -39,6 +39,7 @@ async function upsertDemoUser(name: string, email: string, teamId: InstanceType<
 export async function seed() {
   await connectDatabase();
   try {
+    // Fixture keys are natural values so rerunning the seed updates, rather than duplicates, demo data.
     const octocats = await Team.findOneAndUpdate(
       { name: TEAM_FIXTURES.octocats.name },
       { $set: TEAM_FIXTURES.octocats },
