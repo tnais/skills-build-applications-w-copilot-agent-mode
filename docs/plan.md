@@ -371,3 +371,9 @@ temporanei di validazione. Il learner esegue commit e push dopo la verifica.
   - `npm run test:data --prefix octofit-tracker/backend`: 5/5.
   - `npm run test:api --prefix octofit-tracker/backend -- --hookTimeout 60000`:
     4/4.
+
+## Progress update: ripristino Vite config
+
+- `octofit-tracker/frontend/vite.config.ts` è stato ripristinato dal branch
+  `main` come richiesto.
+- Il file non contiene più modifiche locali rispetto a `main`.
