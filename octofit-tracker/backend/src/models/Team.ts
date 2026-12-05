@@ -1,5 +1,6 @@
 import { Schema, model } from 'mongoose';
 
+// Membership is stored as references so user and team records remain independently addressable.
 const teamSchema = new Schema({
   name: { type: String, required: true, trim: true },
   mascot: { type: String, required: true, trim: true },

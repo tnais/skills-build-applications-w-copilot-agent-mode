@@ -10,6 +10,7 @@ export default function Teams() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // Ignore late responses after unmount so navigation cannot update stale component state.
     let active = true;
     getJson<TeamResponse>('/api/teams')
       .then((response) => {

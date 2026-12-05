@@ -1,5 +1,6 @@
 import { Schema, model } from 'mongoose';
 
+// User fields are required because suggestions depend on both identity and fitness goal.
 const userSchema = new Schema({
   name: { type: String, required: true, trim: true },
   email: { type: String, required: true, trim: true },
