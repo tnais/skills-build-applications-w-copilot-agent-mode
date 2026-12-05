@@ -4,17 +4,22 @@ import { Schema, model } from 'mongoose';
 // Represents a fitness activity performed by a user within a team context.
 const activitySchema = new Schema({
   // Reference to the User who performed the activity
-  user: { type: Schema.Types.ObjectId, ref: 'User' },
+  user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+
   // Reference to the Team in which the activity was recorded
-  team: { type: Schema.Types.ObjectId, ref: 'Team' },
+  team: { type: Schema.Types.ObjectId, ref: 'Team', required: true },
+
   // Type of activity (e.g., "running", "cycling", "swimming")
-  type: String,
+  type: { type: String, required: true, trim: true },
+
   // Duration of the activity in minutes
-  minutes: Number,
+  minutes: { type: Number, required: true, min: 1 },
+
   // Points earned for completing the activity
-  points: Number,
+  points: { type: Number, required: true, min: 0 },
+
   // Timestamp indicating when the activity occurred
-  occurredAt: Date,
+  occurredAt: { type: Date, required: true },
 });
 
 // Mongoose model for Activity collection
