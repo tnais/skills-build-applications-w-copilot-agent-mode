@@ -220,3 +220,26 @@ entità è stata implementata singolarmente.
 - API e React: già implementati nella baseline, ma fuori scope per questo
   piano.
 - Copia repository di questo piano: aggiornata in `docs/plan.md`.
+
+## Progress update: Step 3 Express logic tier
+
+- Branch verificata: `build-octofit-app`.
+- Baseline completata senza modificare il test API protetto.
+- Activity capability: test mirato passato.
+- Team capability: test mirato passato.
+- Leaderboard capability: test mirato passato.
+- Workout suggestions capability: test mirato passato.
+- Contract assertions complessive: `4/4` passate.
+- Il comando standard `npm run test:api --prefix octofit-tracker/backend`
+  continua a segnalare solo un timeout di `afterAll` durante lo stop di
+  `MongoMemoryServer`; con `--hookTimeout 60000` la suite completa passa.
+  La policy adottata è diagnose-only: nessuna modifica al test protetto e
+  nessun workaround applicativo.
+- Smoke test completato:
+  - `GET http://localhost:8000/api/activities` restituisce `200` e l’array
+    `activities`.
+  - `POST /api/activities` con `{}` restituisce `400` e un errore esplicito.
+- Il backend resta attivo su `localhost:8000` tramite `npm run dev
+  --prefix octofit-tracker/backend`.
+- MongoDB `mongo:6.0` resta attivo su `localhost:27017` nel container
+  `octofit-mongodb`.
