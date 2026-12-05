@@ -30,13 +30,51 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Keep route-level pages thin and use focused components with a shared API client; each page owns loading, empty, and accessible error states.
+
+- Logic tier decision: Implement explicit Express service functions for each API capability, with routes limited to HTTP concerns and deliberate 4xx responses for invalid input.
+
+- Data tier decision: Define required fields and relationships in Mongoose schemas, and use the shared database configuration plus idempotent seed upserts for stable demo data.
+
+- Activity tracking approach: Validate `userId` and `teamId`, confirm both referenced documents exist, calculate points in the service, and persist the submitted activity with `occurredAt`.
+
+- Team management approach: Validate the team name, preserve the submitted name and mascot, and resolve member IDs to existing users before creating the team.
+
+- Leaderboard approach: Aggregate activity points by team, join team names, sort descending by total points, and assign 1-based ranks in the service.
+
+- Workout suggestions approach: Find the user by email, derive the first recommendation from the user's goal or recent activity, include an explanatory reason, and return a deliberate 4xx when no user matches.
+
+Unit test description (not yet present)
+=========================================
+
+Data tier
+---------
+- Verify User rejects missing name, email, and fitnessGoal, and accepts a meaningful valid document.
+- Verify Team requires name and mascot, defaults or preserves members as ObjectId references, and rejects invalid member IDs.
+- Verify Activity requires type, user, team, minutes, points, and occurredAt, including rejection of invalid or non-positive values.
+- Verify Workout requires title, focus, minutes, and difficulty.
+- Verify seed operations are idempotent and do not duplicate stable demo records.
+
+Logic tier
+----------
+- createActivity accepts valid userId and teamId, verifies both referenced documents exist, calculates points, and stores occurredAt.
+- createActivity returns a deliberate 4xx for malformed IDs, missing references, and invalid activity data rather than leaking a cast error as 500.
+- createTeam rejects a missing name, preserves name and mascot, and resolves valid members.
+- getLeaderboard sums activity points per team, sorts descending, and assigns 1-based ranks.
+- suggestWorkouts finds users by email, chooses a focus matching the goal or recent activity, and includes a meaningful reason.
+- suggestWorkouts returns a deliberate 4xx for an unknown email.
+
+Presentation tier
+-----------------
+- Verify each route requests the correct API resource and renders returned activities, teams, leaderboard entries, and suggestions.
+- Verify every page exposes an accessible loading status while requests are pending.
+- Verify meaningful empty states appear for empty API responses.
+- Verify API failures are exposed through an accessible alert.
+- Verify the workout page requests suggestions for the selected or requested user.
+
+Execution
+---------
+Use focused Vitest suites with mocked service/API boundaries for unit tests; keep the existing contract tests as integration-level checks. Run data tests before API tests, then frontend tests, followed by both builds.
 
 ## Test plan
 
