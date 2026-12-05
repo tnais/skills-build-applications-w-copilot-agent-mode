@@ -58,6 +58,7 @@ export async function listTeams() {
   return Team.find().lean();
 }
 
+// Deduplicate membership IDs before checking them and creating the team.
 export async function createTeam(input: unknown) {
   const { name, mascot, members } = (input ?? {}) as TeamInput;
   if (typeof name !== 'string' || name.trim() === '') {
@@ -84,6 +85,7 @@ export async function createTeam(input: unknown) {
 }
 
 export async function getLeaderboard() {
+  // Aggregate scores by team, then join names for a stable, readable tie-break.
   const rows = await Activity.aggregate<{ teamName: string; totalPoints: number }>([
     { $group: { _id: '$team', totalPoints: { $sum: '$points' } } },
     {
@@ -108,6 +110,7 @@ export async function suggestWorkouts(userEmail: string) {
   }
 
   const recentActivity = await Activity.findOne({ user: user._id }).sort({ occurredAt: -1 }).lean();
+  // The user's stated goal takes precedence; recent activity infers a focus only as a fallback.
   const activityFocus = recentActivity?.type === 'strength'
     ? 'strength'
     : recentActivity?.type
@@ -116,6 +119,7 @@ export async function suggestWorkouts(userEmail: string) {
   const preferredFocus = user.fitnessGoal || activityFocus;
   const query = preferredFocus ? { focus: preferredFocus } : {};
   const workouts = await Workout.find(query).sort({ title: 1 }).lean();
+  // Keep suggestions available when no workout matches the preferred focus.
   const fallbackWorkouts = workouts.length > 0 ? workouts : await Workout.find().sort({ title: 1 }).lean();
 
   // Explain the recommendation so the UI can expose why each result was selected.
