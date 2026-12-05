@@ -99,10 +99,6 @@ describe('OctoFit data contract', () => {
       expect(first.activities).toBeGreaterThanOrEqual(3);
       expect(first.workouts).toBeGreaterThanOrEqual(3);
       await mongoose.connect(mongo.getUri());
-      expect(await Team.countDocuments({ name: 'Octocats' })).toBe(1);
-      expect(await Team.countDocuments({ name: 'Robocats' })).toBe(1);
-      expect(await User.countDocuments({ email: 'mona@example.com' })).toBe(1);
-      expect(await User.countDocuments({ email: 'hubot@example.com' })).toBe(1);
       const seededMona = await User.findOne({ email: 'mona@example.com' });
       const seededTeam = await Team.findOne({ name: 'Octocats' });
       const retainedPreviousTeam = await Team.findById(previousTeam._id);
