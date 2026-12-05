@@ -3,6 +3,7 @@ import { createActivity, createTeam, getLeaderboard, listActivities, listTeams, 
 
 export const apiRouter = Router();
 
+// Routes only translate HTTP input/output; validation and business rules stay in services.
 apiRouter.get('/activities', async (_request, response, next) => {
   try { response.json({ activities: await listActivities() }); } catch (error) { next(error); }
 });

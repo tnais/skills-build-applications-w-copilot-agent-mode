@@ -8,6 +8,8 @@ export function createApp() {
   app.use(express.json());
   app.get('/health', (_request, response) => response.json({ ok: true }));
   app.use('/api', apiRouter);
+
+  // Keep service errors JSON-shaped and preserve their deliberate 4xx status codes.
   app.use((error: Error & { status?: number }, _request: express.Request, response: express.Response, _next: express.NextFunction) => {
     response.status(error.status ?? 500).json({ error: error.message });
   });

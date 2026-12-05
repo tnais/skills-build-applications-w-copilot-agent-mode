@@ -17,6 +17,7 @@ function serviceError(message: string, status: number) {
   return Object.assign(new Error(message), { status });
 }
 
+// Validate ObjectId syntax before querying so malformed client input becomes a deliberate 400.
 function isObjectId(value: unknown): value is string {
   return typeof value === 'string' && /^[a-f\d]{24}$/i.test(value);
 }
@@ -42,6 +43,7 @@ export async function createActivity(input: unknown) {
     throw serviceError('user and team must exist', 404);
   }
 
+  // Points are derived from minutes rather than accepted from the request body.
   return Activity.create({
     user: user._id,
     team: team._id,
@@ -56,6 +58,7 @@ export async function listTeams() {
   return Team.find().lean();
 }
 
+// Deduplicate membership IDs before checking them and creating the team.
 export async function createTeam(input: unknown) {
   const { name, mascot, members } = (input ?? {}) as TeamInput;
   if (typeof name !== 'string' || name.trim() === '') {
@@ -82,6 +85,7 @@ export async function createTeam(input: unknown) {
 }
 
 export async function getLeaderboard() {
+  // Aggregate scores by team, then join names for a stable, readable tie-break.
   const rows = await Activity.aggregate<{ teamName: string; totalPoints: number }>([
     { $group: { _id: '$team', totalPoints: { $sum: '$points' } } },
     {
@@ -106,6 +110,7 @@ export async function suggestWorkouts(userEmail: string) {
   }
 
   const recentActivity = await Activity.findOne({ user: user._id }).sort({ occurredAt: -1 }).lean();
+  // The user's stated goal takes precedence; recent activity infers a focus only as a fallback.
   const activityFocus = recentActivity?.type === 'strength'
     ? 'strength'
     : recentActivity?.type
@@ -114,7 +119,10 @@ export async function suggestWorkouts(userEmail: string) {
   const preferredFocus = user.fitnessGoal || activityFocus;
   const query = preferredFocus ? { focus: preferredFocus } : {};
   const workouts = await Workout.find(query).sort({ title: 1 }).lean();
+  // Keep suggestions available when no workout matches the preferred focus.
   const fallbackWorkouts = workouts.length > 0 ? workouts : await Workout.find().sort({ title: 1 }).lean();
+
+  // Explain the recommendation so the UI can expose why each result was selected.
   const reason = user.fitnessGoal
     ? `Matches the user's ${user.fitnessGoal} goal${recentActivity ? ` and recent ${recentActivity.type} activity` : ''}.`
     : `Based on recent ${recentActivity?.type ?? 'activity'} activity.`;
