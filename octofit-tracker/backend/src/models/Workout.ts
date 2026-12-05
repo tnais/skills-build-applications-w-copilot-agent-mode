@@ -1,6 +1,6 @@
 import { Schema, model } from 'mongoose';
 
-// Workout constraints ensure suggestions never expose incomplete or non-positive sessions.
+// Required fields keep workout entries complete, and positive duration prevents invalid suggestions.
 const workoutSchema = new Schema({
   title: { type: String, required: true, trim: true },
   focus: { type: String, required: true, trim: true },

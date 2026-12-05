@@ -371,3 +371,46 @@ temporanei di validazione. Il learner esegue commit e push dopo la verifica.
   - `npm run test:data --prefix octofit-tracker/backend`: 5/5.
   - `npm run test:api --prefix octofit-tracker/backend -- --hookTimeout 60000`:
     4/4.
+
+## Progress update: ripristino Vite config
+
+- `octofit-tracker/frontend/vite.config.ts` è stato ripristinato dal branch
+  `main` come richiesto.
+- Il file non contiene più modifiche locali rispetto a `main`.
+
+## Progress update: final verification Step 2
+
+- Data contract suite: `5/5` passati.
+- API contract assertions: `4/4` passate.
+- Il comando API standard segnala ancora solo il timeout `afterAll` durante
+  `MongoMemoryServer.stop()`; la ripetizione con
+  `--hookTimeout 60000` passa completamente.
+- Frontend tests: `15/15` passati.
+- Backend TypeScript build: riuscito.
+- Frontend production build: riuscito.
+
+## Progress update: final verification Step 3
+
+- MongoDB è attivo su `27017`; API e Vite risultano già attivi su `8000` e
+  `5173`.
+- Il seed è stato eseguito con successo.
+- Le quattro route frontend (`/activities`, `/teams`, `/leaderboard`,
+  `/workouts`) rispondono `200` da Vite.
+- Le quattro capability API rispondono `200`, inclusa
+  `/api/workouts/suggestions/mona@example.com`.
+- `POST /api/activities` con `{}` produce `400` e l'errore
+  `userId and teamId must be valid IDs`.
+- Il browser automatizzato non ha potuto eseguire la verifica visuale perché
+  Chromium non è installato nell'ambiente; i test frontend coprono comunque
+  loading, empty, success ed error e lo smoke test HTTP è passato.
+
+## Progress update: PR review locale
+
+- I sei file protetti continuano a coincidere con `main`.
+- `git diff --check` passa e il diff applicativo contiene 25 file tracciati.
+- Il worktree contiene inoltre una modifica già presente a
+  `.github/copilot-instructions.md` e file non tracciati `.idea/*` e
+  `package-lock.json`; non sono stati modificati o inclusi.
+- La creazione del commit, il push, l'apertura della PR e il merge sono
+  bloccati dalle istruzioni del repository, che riservano queste operazioni al
+  learner. La review locale è quindi completata senza operazioni GitHub.
