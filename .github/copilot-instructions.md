@@ -42,3 +42,14 @@ The tables list each direct npm dependency's declared range and the version curr
 | `vitest` (development) | `^5.0.4` | `5.0.4` |
 
 The development container uses Node.js LTS and MongoDB Server 6.0.
+
+The grader protects these six files that must not be altered:
+
+    octofit-tracker/backend/tests/data.contract.test.ts
+    octofit-tracker/backend/tests/api.contract.test.ts
+    octofit-tracker/backend/tsconfig.json
+    octofit-tracker/frontend/tests/app.contract.test.tsx
+    octofit-tracker/frontend/vite.config.ts
+    octofit-tracker/frontend/tsconfig.json
+
+It also rejects extra Vite/Vitest configuration files in either app. These files too must not be touched.
